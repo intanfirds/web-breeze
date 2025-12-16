@@ -2,9 +2,9 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\KaryawanController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\LowonganController;
-use App\Http\Controllers\LamaranController;
-use App\Http\Controllers\LowonganAdminController;
 
 
 /*
@@ -33,35 +33,48 @@ Route::middleware('auth')->group(function () {
 });
 
 // Guest routes for Lowongan
-Route::get('/lowongan', [LowonganController::class, 'index'])
-     ->name('lowongan.index');
+Route::middleware('guest')->group(function () {
 
-Route::get('/lowongan/{id}', [LowonganController::class, 'show'])
-     ->name('lowongan.show');
+    Route::get('/', [LowonganController::class, 'index'])
+        ->name('guest.index');
+
+    Route::get('/lowongan/{id}', [LowonganController::class, 'show'])
+        ->name('guest.show');
+});
 
 // Admin routes for Lowongan
-Route::middleware(['auth', 'authorize:ADMIN'])
+Route::middleware(['auth', 'authorize:admin'])
     ->prefix('admin')
     ->group(function () {
 
-    Route::resource('lowongan', LowonganAdminController::class);
+    Route::resource('lowongan', AdminController::class);
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/dasboard', [AdminController::class, 'index'])->name('admin.index');
+    Route::post('/create', [AdminController::class, 'create'])->name('admin.create');
+    Route::put('/update/{id}', [AdminController::class, 'update'])->name('admin.update');
+    Route::delete('/delete/{id}', [AdminController::class, 'delete'])->name('admin.delete');
+
 });
 
 
 // Karyawan routes for Lowongan
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth'])
+    ->prefix('karyawan')
+    ->group(function () {
 
-    Route::post('/lowongan/{id}/daftar', [LamaranController::class, 'store'])
+    Route::post('/lowongan/{id}/daftar', [KaryawanController::class, 'store'])
          ->name('lamaran.store');
 
-    Route::get('/lamaran-saya', [LamaranController::class, 'index'])
+    Route::get('/lamaran-saya', [KaryawanController::class, 'index'])
          ->name('lamaran.index');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/dashboard', function () {
+        return view('karyawan.dashboard');
+    })->name('karyawan.dashboard');
 });
 
 

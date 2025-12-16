@@ -44,7 +44,7 @@
             </x-primary-button>
         </div>
         <div class="mt-4 text-center">
-            <a href="{{ route('lowongan.index') }}"
+            <a href="{{ route('guest.index') }}"
             class="underline text-sm text-gray-600 hover:text-gray-900">
                 Masuk sebagai Tamu
             </a>

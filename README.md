@@ -95,4 +95,6 @@ php artisan make:middleware Authorize
 kernel : 
 'authorize' => \App\Http\Middleware\Authorize::class,
 
+tinggal main controller, route, model
+
 
